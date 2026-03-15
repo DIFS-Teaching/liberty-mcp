@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<meta name="author" content="Radek Burget burgetr@fit.vutbr.cz">
+	<meta name="description" content="A simple client using pure JS">
+	<title>JavaScript REST Client</title>
+	<style type="text/css">
+		  body {
+		    font-family: sans-serif;
+		  }
+		  th, td {
+		  	padding: 0.3em 0.5em;
+		  }
+		  th {
+		    text-align: left;
+		    background-color: #aaf;
+		  }
+		  td {
+		    background-color: #eee;
+		  }
+	</style>
+</head>
+<body>
+
+<h1>People</h1>
+
+<form>
+	<input type="button" value="Reload" id="reloadButton">
+</form>
+
+<table id="list">
+	<thead>
+		<tr><th>ID</th><th>Name</th><th>Surname</th><th>Born</th></tr>
+	</thead>
+	<tbody id="data">
+		<!-- to be filled using AJAX -->
+	</tbody>
+</table>
+
+<h2>Add person</h2>
+<form action="#" method="post" id="addForm">
+	<label for="ID">ID</label>
+	<input type="text" name="ID" id="ID"><br>
+	<label for="name">Name</label>
+	<input type="text" name="name" id="name"><br>
+	<label for="surname">Surname</label>
+	<input type="text" name="surname" id="surname"><br>
+	<label for="fborn">Born</label>
+	<input type="text" id="fborn"><br>
+	
+	<input type="submit" value="Submit" id="submitButton">
+</form>
+
+<script type="text/javascript">
+	var baseUrl = location.protocol + '//' + location.host + '/liberty-mcp/rest/people';
+
+	async function loadPeople(tab)
+	{
+		const resp = await fetch(baseUrl + '/', { method: 'GET' });
+		const data = await resp.json();
+
+		let tabHTML = "";
+		for (var i = 0; i < data.length; i++)
+		{
+			var row = "";
+			row += '<td>' + data[i].id + '</td>';
+			row += '<td>' + data[i].name + '</td>';
+			row += '<td>' + data[i].surname + '</td>';
+			row += '<td>' + data[i].born + '</td>';
+			tabHTML += '<tr>' + row + '</tr>';
+		}
+		tab.innerHTML = tabHTML;
+	}
+
+	async function addPerson(person)
+	{
+		await fetch(baseUrl, {
+			method: 'POST',
+               headers: { 'Content-Type': 'application/json' },
+               body: JSON.stringify(person)
+		});
+		loadPeople(document.getElementById('data'));
+	}
+
+	window.onload = function() {
+		document.getElementById('reloadButton').onclick = function() {
+			let tab = document.getElementById('data');
+			loadPeople(tab);
+			return false;
+		}
+		document.getElementById('addForm').onsubmit = function(event) {
+			event.preventDefault();
+			const person = {
+				id: document.getElementById('ID').value,
+				name: document.getElementById('name').value,
+				surname: document.getElementById('surname').value,
+				born: document.getElementById('fborn').value
+			};
+			console.debug(JSON.stringify(person));
+			addPerson(person);
+			return false;
+		}
+	}
+</script>  
+
+
+</body>
+</html>

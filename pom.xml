@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    
+    <groupId>cz.vut.fit.pis</groupId>
+    <artifactId>liberty-mcp</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>war</packaging>
+    
+    <name>Open Liberty MCP Demo</name>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <failOnMissingWebXml>false</failOnMissingWebXml>
+        <wlp-dir-path>${user.home}/local/server/wlp-26.0.0.3-beta</wlp-dir-path>
+        <mcp-jar-version>1.0.110</mcp-jar-version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
+            <version>10.0.0</version>
+            <scope>provided</scope>
+        </dependency> 
+        <dependency>
+            <groupId>org.eclipse.microprofile</groupId>
+            <artifactId>microprofile</artifactId>
+            <version>7.0</version>
+            <type>pom</type>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derby</artifactId>
+            <version>10.14.2.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <!--<dependency>
+			<groupId>io.openliberty.beta</groupId>
+			<artifactId>openliberty-runtime</artifactId>
+			<version>26.0.0.3-beta</version>
+			<scope>provided</scope>
+        </dependency>-->
+		<dependency>
+			<groupId>io.openliberty.mcp</groupId>
+			<artifactId>mcp-core</artifactId>
+			<version>${mcp-jar-version}</version>
+			<scope>system</scope>
+			<systemPath>${wlp-dir-path}/dev/api/ibm/io.openliberty.mcp_${mcp-jar-version}.jar</systemPath>
+		</dependency>
+		
+    </dependencies>
+    
+    <build>
+        <plugins>
+			<plugin>
+			    <groupId>org.apache.maven.plugins</groupId>
+			    <artifactId>maven-war-plugin</artifactId>
+			    <version>3.3.1</version>
+			</plugin>
+            <plugin>
+                <groupId>io.openliberty.tools</groupId>
+                <artifactId>liberty-maven-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                	<installDirectory>${wlp-dir-path}</installDirectory>
+					<!--<runtimeArtifact>
+						<groupId>io.openliberty.beta</groupId>
+						<artifactId>openliberty-runtime</artifactId>
+						<version>26.0.0.3-beta</version>
+						<type>zip</type>
+					</runtimeArtifact>-->
+                	<copyDependencies>
+                        <location>${wlp-dir-path}/usr/shared/resources</location>
+                        <dependency>
+							<groupId>org.apache.derby</groupId>
+                            <artifactId>derby</artifactId>
+							<!--<groupId>com.mysql</groupId>
+                            <artifactId>mysql-connector-j</artifactId>-->
+                        </dependency>
+                    </copyDependencies>
+                </configuration>
+            </plugin>
+        </plugins>        
+        <finalName>liberty-mcp</finalName>
+    </build>
+    
+</project>
